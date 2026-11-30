@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="LIFELOG">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f4f5f7">
 <meta name="description" content="LIFELOG — your personal life recorder.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <title>LIFELOG — Your personal life recorder</title>
 <style>
 :root{--bg:#f4f5f7;--surface:#fff;--surface2:#eef1f5;--text:#18212f;--muted:#6b7280;--line:#e3e7ed;--accent:#475569;--accent-soft:#e7ebf0;--green:#16845b;--red:#c24a4a;--shadow:0 8px 28px rgba(20,30,50,.07)}
@@ -66,7 +66,6 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 .category-manage-actions{flex-wrap:wrap}
 .bubu-theme .category .character-art{object-fit:contain}
 </style>
-<link rel="stylesheet" href="supabase-auth.css">
 </head>
 <body data-theme="light">
 <div class="app">
@@ -164,8 +163,6 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 <div class="toast" id="toast"></div>
 <div class="bubu-loader" id="bubuLoader" aria-hidden="true"><video muted autoplay loop playsinline preload="metadata"><source src="assets/bubu-loading.mp4" type="video/mp4"></video><div style="margin-top:10px">Just a moment…</div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="supabase-auth.js"></script>
 <script>
 const DEFAULT_CATEGORIES=[
  {name:"Meals & Drinks",icon:"🍽️",desc:"Food and beverages"},

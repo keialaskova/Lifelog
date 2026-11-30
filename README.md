@@ -27,3 +27,12 @@ This update is based on LIFELOG v2.9 and the user's uploaded `cute_bear_stickers
 - Service-worker syntax check passed.
 - All 54 sticker PNGs are included and precached.
 - Live GitHub Pages behavior still needs device testing.
+
+
+## v3.1 App icon update
+- Replaced the PWA app icons with the new Bubu & Dudu LIFELOG journal icon.
+- Exported 192x192 and 512x512 Android/PWA icons.
+- Added a dedicated 180x180 Apple touch icon for iPhone/iPad Home Screen.
+- Added a 32x32 browser favicon and 64x64 icon.
+- Updated the manifest, HTML icon links, and service-worker cache.
+- The artwork's outer black canvas has been made transparent for rounded app-icon presentation.
