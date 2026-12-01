@@ -95,11 +95,6 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
-/* Android autoplay fallback: only visible when playback is blocked. */
-.bubu-decor{position:relative}
-.bubu-decor .video-play-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:36px;height:36px;border:1px solid #fff;border-radius:50%;background:#fff8e9e8;color:#654431;font-size:18px;box-shadow:0 2px 8px #0002}
-.video-play-hint.hidden{display:none!important}
 </style>
 </head>
 <body data-theme="light">
@@ -109,7 +104,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 <main>
 <section id="page-home" class="page active">
   <div class="row"><div><h1 id="greeting">Welcome!</h1><div class="muted small" id="todayLabel"></div></div><span class="pill">Today</span></div>
-  <div class="bubu-decor" id="homeBubuDecor"><video id="homeBubuVideo" class="app-loop-video" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/bubu-home-poster.jpg"><source src="assets/bubu-home.mp4" type="video/mp4">Your browser does not support video.</video><button class="video-play-hint hidden" id="homeVideoPlayHint" type="button" aria-label="Play LIFELOG animation">▶</button><div class="decor-copy">A little sunshine for your day ☀️<div class="muted small" style="font-weight:500">Make every little moment count.</div></div></div>
+  <div class="bubu-decor" id="homeBubuDecor"><video id="homeBubuVideo" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/bubu-home-poster.jpg"><source src="assets/bubu-home.mp4" type="video/mp4">Your browser does not support video.</video><div class="decor-copy">A little sunshine for your day ☀️<div class="muted small" style="font-weight:500">Make every little moment count.</div></div></div>
   <div class="section card"><h2>Today at a glance</h2><div class="summary-grid">
     <div class="metric"><div class="emoji">🌙</div><strong id="sleepMetric">—</strong><span>Sleep</span></div>
     <div class="metric"><div class="emoji">🍽️</div><strong id="mealMetric">0</strong><span>Meals</span></div>
@@ -248,7 +243,7 @@ function greeting(){const h=new Date().getHours();return (h<12?"Good morning":h<
 function dateLabel(){return new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});}
 
 
-const BUBU_ART={"Sleep": "01_sleep_rest_white.png", "Wake Up": "05_wake_up_brown.png", "Meals & Drinks": "07_meal_eat_white.png", "Travel": "11_travel_ride_brown.png", "Activities": "54_daily_log_both.png", "Daily Tasks": "25_task_todo_white.png", "Health & Personal Care": "41_health_meds_brown.png", "Social Life": "54_daily_log_both.png", "Working": "28_work_job_white.png", "Learning": "31_study_white.png", "Others": "54_daily_log_both.png", "Finance": "24_income_both.png", "Shopping": "37_shopping_white.png", "Rest": "45_leisure_both.png", "Drink": "07_meal_eat_white.png", "Exercise": "35_exercise_brown.png", "Hygiene": "40_health_meds_white.png", "Medication": "41_health_meds_brown.png", "Cash In": "13_cash_in_white.png", "Cash Out": "17_cash_out_brown.png", "Expense": "19_expense_white.png", "Income": "24_income_both.png", "Note": "46_note_journal_white.png", "Goal": "51_goal_plan_both.png", "Daily Log": "52_daily_log_white.png"};
+const BUBU_ART={"Sleep": "01_sleep_rest_white.png", "Wake Up": "05_wake_up_brown.png", "Meals & Drinks": "07_meal_eat_white.png", "Travel": "11_travel_ride_brown.png", "Activities": "54_daily_log_both.png", "Daily Tasks": "25_task_todo_white.png", "Health & Personal Care": "41_health_meds_brown.png", "Social Life": "54_daily_log_both.png", "Working": "28_work_job_white.png", "Learning": "31_study_white.png", "Others": "54_daily_log_both.png", "Finance": "22_income_both.png", "Shopping": "37_shopping_white.png", "Rest": "43_leisure_both.png", "Drink": "07_meal_eat_white.png", "Exercise": "35_exercise_brown.png", "Hygiene": "40_health_meds_white.png", "Medication": "41_health_meds_brown.png", "Cash In": "13_cash_in_white.png", "Cash Out": "17_cash_out_brown.png", "Expense": "19_expense_white.png", "Income": "22_income_both.png", "Note": "46_note_journal_white.png", "Goal": "49_goal_plan_both.png", "Daily Log": "52_daily_log_white.png"};
 function artPath(category){return `assets/bubu-dudu/stickers/${BUBU_ART[category]||'54_daily_log_both.png'}`;}
 
 const BUBU_STICKERS=[
@@ -475,28 +470,6 @@ init();
 <script src="shared-money-sync.js"></script>
 
 <script>
-(() => {
-  const v = document.getElementById("homeBubuVideo");
-  if (!v) return;
-  const hint = document.getElementById("homeVideoPlayHint");
-  const showHint = show => { if (hint) hint.classList.toggle("hidden", !show); };
-  const play = () => {
-    if (document.visibilityState !== "visible") return;
-    v.muted = true; v.defaultMuted = true; v.playsInline = true;
-    const result = v.play();
-    if (result && typeof result.then === "function") result.then(() => showHint(false)).catch(() => showHint(true));
-  };
-  v.addEventListener("playing", () => showHint(false));
-  v.addEventListener("pause", () => { if (!v.ended) showHint(true); });
-  v.addEventListener("error", () => showHint(true));
-  ["loadedmetadata", "loadeddata", "canplay", "canplaythrough"].forEach(name => v.addEventListener(name, play));
-  v.addEventListener("click", play);
-  if (hint) hint.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); play(); });
-  document.addEventListener("visibilitychange", play);
-  window.addEventListener("pageshow", play);
-  window.addEventListener("online", play);
-  document.addEventListener("pointerdown", play, { once: true, passive: true });
-  setTimeout(play, 300); setTimeout(play, 1200); play();
-})();
+(()=>{const v=document.getElementById('homeBubuVideo');if(!v)return;v.muted=true;v.defaultMuted=true;v.playsInline=true;const play=()=>{if(document.visibilityState==='visible')v.play().catch(()=>{});};['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(e=>v.addEventListener(e,play));document.addEventListener('visibilitychange',play);v.addEventListener('click',play);setTimeout(play,250);setTimeout(play,1200);play();})();
 </script>
 </body></html>
