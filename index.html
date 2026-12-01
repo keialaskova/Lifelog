@@ -464,4 +464,6 @@ function renderAll(){document.body.dataset.theme=data.theme||"light";document.bo
 function init(){document.getElementById("recordForm").onsubmit=saveRecord;if(data.pin){const entered=prompt("Enter your LIFELOG PIN");if(entered!==data.pin){document.body.innerHTML="<main style='font:16px system-ui;padding:32px;text-align:center'><h2>LIFELOG is locked</h2><p>Reload the page to try again.</p></main>";return;}}renderAll();if(!data.name){setTimeout(()=>{const n=prompt("Welcome to LIFELOG! What should we call you?");if(n&&n.trim()){data.name=n.trim();persist();}},350);}if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});}
 init();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-auth.js"></script>
 </body></html>
