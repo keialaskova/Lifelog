@@ -1,0 +1,10 @@
+LifeLog media recovery update
+
+- Corrects three invalid built-in sticker image filenames (income, leisure, and goal stickers).
+- Replaces the low-contrast white-only video poster with a frame showing both characters.
+- Adds Android autoplay retries and a visible tap-to-play fallback for the home animation.
+- Pre-caches all sticker and media assets for offline use after the app has loaded successfully online once.
+- Handles byte-range requests for cached MP4 videos.
+- Uses an app-specific cache prefix so LifeLog never clears Working Life cache data.
+
+No user records or locally saved memories are cleared by this update.
