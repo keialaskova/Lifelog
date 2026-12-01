@@ -1,38 +1,22 @@
-# LIFELOG v3.0 — Category Sticker Picker
+# LIFELOG — account-based cloud sync v2
 
-This update is based on LIFELOG v2.9 and the user's uploaded `cute_bear_stickers_54_HD.zip`.
+This build connects LIFELOG to the shared Supabase account also used by Working Life.
 
-## Changes requested
-- Removed the entire "Your Bubu & Dudu looks" card from Home.
-- Removed the separate Bubu & Dudu outfit gallery section from Settings.
-- Added a character-sticker selector directly inside every category card under Settings > Manage categories.
-- Each category selector offers all 54 supplied stickers, clearly labeled by activity and character: Bubu (white), Dudu (brown), or Together.
-- The selected sticker is saved on that category and becomes its icon artwork in the Bubu & Dudu theme.
-- Added the same 54-sticker selector when creating a new category, with a live preview.
-- Existing emoji icons remain available for non-Bubu themes.
-- Existing category names, records, payments, wallets, and other data are preserved.
-- Updated service-worker cache and precached all 54 sticker images.
+## Important account behavior
+- Before sign-in, records are local guest records on this device.
+- On first sign-in or account switch, the guest/previous-account LIFELOG data key is cleared locally. It is not migrated or uploaded.
+- LIFELOG then downloads only the signed-in user's cloud records.
+- Records, categories, reminders, report inputs, preferences, and other data stored in `lifelog_v1_data` synchronize after account data has loaded.
+- Money transactions continue to use `public.shared_money_transactions`; guest transactions are not uploaded during the sign-in transition.
+- Photo/video files in IndexedDB and the optional privacy PIN remain device-local in this build. They do not transfer to another device yet.
 
-## How to test
-1. Export a LIFELOG backup from Settings > Backup & restore.
-2. Extract this ZIP.
-3. Upload the contents of `lifelog_v2` to the root of your GitHub Pages repository, replacing the previous files.
-4. Open LIFELOG and select Settings > Appearance > Bubu & Dudu (Character Theme).
-5. Under Settings > Manage categories, choose a Bubu, Dudu, or Together sticker for each category.
-6. Return to Home. Each category card and its record form should show the sticker chosen for that category.
-7. If the old version remains cached, close the tab and reopen the site after the service worker refreshes.
+## Upload
+1. Extract this ZIP.
+2. Upload all extracted files to the root of your existing LIFELOG GitHub Pages repository.
+3. Replace existing non-assets files and keep the current `assets` folder.
+4. Open LIFELOG online and sign in with the same account used in Working Life.
 
-## Validation
-- JavaScript syntax check passed.
-- Service-worker syntax check passed.
-- All 54 sticker PNGs are included and precached.
-- Live GitHub Pages behavior still needs device testing.
-
-
-## v3.1 App icon update
-- Replaced the PWA app icons with the new Bubu & Dudu LIFELOG journal icon.
-- Exported 192x192 and 512x512 Android/PWA icons.
-- Added a dedicated 180x180 Apple touch icon for iPhone/iPad Home Screen.
-- Added a 32x32 browser favicon and 64x64 icon.
-- Updated the manifest, HTML icon links, and service-worker cache.
-- The artwork's outer black canvas has been made transparent for rounded app-icon presentation.
+## Notes
+- The app uses the public publishable Supabase key and user-scoped RLS policies. Never put a service-role key in browser code.
+- First sign-in on a device reloads once after guest data is cleared, then restores cloud records.
+- Test a new daily record on one device and confirm it appears on another device before relying on the sync.
