@@ -1,0 +1,8 @@
+LifeLog update: History income labels
+
+- Linked income records now display as “Cash In – [record description]” in History.
+- The linked Money transaction uses the same “Cash In – [record description]” label in recent Money activity.
+- The original activity record and its linked transaction remain one linked event; this update does not create new transactions or change wallet balances.
+- Existing records, wallets, account sync files, and Bubu & Dudu assets are retained.
+
+Upload the complete ZIP contents to the existing LifeLog GitHub repository, replacing matching files and keeping the assets folder.
