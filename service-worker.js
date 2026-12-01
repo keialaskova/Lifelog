@@ -1,5 +1,5 @@
 /* LifeLog service worker: same-origin only, small critical shell, safe offline fallback. */
-const CACHE = "lifelog-shared-money-v5-media-shell";
+const CACHE = "lifelog-shared-money-v6-account-wallet-reset";
 const CORE = ["./", "./index.html", "./supabase-auth.js", "./supabase-auth.css", "./shared-money-sync.js", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -11,7 +11,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('lifelog-') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
