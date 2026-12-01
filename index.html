@@ -481,6 +481,18 @@ function setPin(){const v=document.getElementById("privacyPin").value;if(!/^\d{4
 function removePin(){if(!data.pin){toast("No PIN is set");return;}const v=prompt("Enter current PIN to remove it:");if(v===data.pin){delete data.pin;persist();toast("PIN removed");}else toast("Incorrect PIN");}
 function renderAll(){document.body.dataset.theme=data.theme||"light";document.body.classList.toggle("bubu-theme",data.theme==="bubu");applyTextSize();renderHome();renderMoney();renderHistory();renderReports();renderSettings();renderReminders();if(document.getElementById("page-memories")?.classList.contains("active"))renderMemories();checkReminders();const filter=document.getElementById("historyFilter");const current=filter.value;filter.innerHTML='<option value="all">All categories</option>'+data.categories.filter(c=>!c.archived).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")+'<option value="Money">Money</option>';filter.value=current||"all";}
 window.moneySyncAdapter={app:"lifelog",getTransactions(){return data.transactions.map(t=>({id:String(t.id),kind:t.type==="in"?"income":t.type==="out"?"expense":"transfer",description:t.note|| (t.type==="in"?"Cash In":t.type==="out"?"Cash Out":"Wallet transfer"),amount:Number(t.amount||0),wallet:t.wallet||"Cash",from:t.from||"",to:t.to||"",date:(t.dateTime||"").slice(0,10)||new Date().toISOString().slice(0,10),originApp:t.syncOriginApp||"lifelog",originId:t.syncOriginId||String(t.id)}));},applyRemote(rows){let changed=false;for(const r of rows){if(r.origin_app==="lifelog")continue;const exists=data.transactions.some(t=>t.syncOriginApp===r.origin_app&&String(t.syncOriginId)===String(r.origin_transaction_id));if(exists)continue;const type=r.kind==="income"?"in":r.kind==="expense"?"out":"transfer";data.transactions.push({id:"sync-"+r.origin_app+"-"+r.origin_transaction_id,type,amount:Number(r.amount),note:r.description||"Synced transaction",wallet:r.wallet||"Cash",from:r.from_wallet||"",to:r.to_wallet||"",dateTime:(r.transaction_date||new Date().toISOString().slice(0,10))+"T12:00",syncOriginApp:r.origin_app,syncOriginId:String(r.origin_transaction_id)});changed=true;}if(changed){localStorage.setItem(KEY,JSON.stringify(data));renderAll();}}};
+window.addEventListener("shared-app-data-updated",event=>{
+ if(event.detail?.appId!=="lifelog"||!(event.detail.keys||[]).includes(KEY))return;
+ try{
+  const incoming=JSON.parse(localStorage.getItem(KEY)||"{}");
+  const keepTransactions=Array.isArray(data.transactions)?data.transactions:[];
+  const keepMemories=Array.isArray(data.memories)?data.memories:[];
+  const keepPin=Object.prototype.hasOwnProperty.call(data,"pin")?data.pin:undefined;
+  data={...incoming,transactions:keepTransactions,memories:keepMemories};
+  if(keepPin!==undefined)data.pin=keepPin;
+  renderAll();
+ }catch(err){console.error("Could not refresh LIFELOG data from cloud",err);}
+});
 function resetLifeLogPreferences(){if(!confirm("Restore LIFELOG appearance and text preferences to defaults? Your records and media will remain."))return;data.theme="light";data.textSize="medium";data.animationsEnabled=true;persist();toast("LIFELOG settings reset");}
 function resetBothAppPreferences(){if(!confirm("Reset appearance preferences for both apps on this device? This will not delete money, records, photos, or videos."))return;localStorage.setItem("learningLifeTheme","light");localStorage.setItem("learningLifeTextSize","normal");resetLifeLogPreferences();}
 function init(){if(localStorage.getItem("lifelog_preferences_reset")==="1"){data.theme="light";data.textSize="medium";data.animationsEnabled=true;localStorage.removeItem("lifelog_preferences_reset");localStorage.setItem(KEY,JSON.stringify(data));}document.getElementById("recordForm").onsubmit=saveRecord;if(data.pin){const entered=prompt("Enter your LIFELOG PIN");if(entered!==data.pin){document.body.innerHTML="<main style='font:16px system-ui;padding:32px;text-align:center'><h2>LIFELOG is locked</h2><p>Reload the page to try again.</p></main>";return;}}renderAll();if(!data.name){setTimeout(()=>{const n=prompt("Welcome to LIFELOG! What should we call you?");if(n&&n.trim()){data.name=n.trim();persist();}},350);}if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});}
@@ -489,6 +501,7 @@ init();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-auth.js"></script>
 <script src="shared-money-sync.js"></script>
+<script src="shared-app-data-sync.js?v=20261202-sync2" data-app="lifelog"></script>
 
 <script>
 (()=>{
