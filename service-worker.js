@@ -1,6 +1,6 @@
 /* LifeLog service worker: same-origin only, small critical shell, safe offline fallback. */
-const CACHE = "lifelog-recovery-v3-shell";
-const CORE = ["./", "./index.html", "./supabase-auth.js", "./supabase-auth.css", "./manifest.webmanifest"];
+const CACHE = "lifelog-shared-money-v5-media-shell";
+const CORE = ["./", "./index.html", "./supabase-auth.js", "./supabase-auth.css", "./shared-money-sync.js", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
