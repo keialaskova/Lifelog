@@ -18,7 +18,7 @@
 [data-theme="original"]{--bg:#eee8dc;--surface:#fbf7ee;--surface2:#e8dfcf;--text:#3c3429;--muted:#7b705f;--line:#ded3c1;--accent:#79664a;--accent-soft:#e8dfcf;--green:#477c5a;--red:#b45d50;--shadow:0 8px 28px rgba(70,55,30,.08)}
 [data-theme="bubu"]{--bg:#dff5fb;--surface:#fffaf2;--surface2:#ffedda;--text:#54392d;--muted:#927b6d;--line:#f0d8c7;--accent:#a96f48;--accent-soft:#ffe3bd;--green:#39865b;--red:#c85d55;--shadow:0 8px 24px rgba(111,145,153,.13)}
 body[data-theme="bubu"]{background:linear-gradient(180deg,#bceeff 0,#e8faff 240px,var(--bg) 440px)}
-.bubu-decor{display:none}.bubu-theme .bubu-decor{display:flex}.bubu-decor{align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;padding:10px 14px;border:1px solid #f1d8c7;border-radius:20px;background:linear-gradient(135deg,#fffdf8,#ffeddf);overflow:hidden}.bubu-decor video{width:94px;height:82px;object-fit:contain;border-radius:14px;background:#fff;flex:none}.bubu-decor .decor-copy{font-weight:750;color:#704b39}.bubu-empty{display:none}.bubu-theme .bubu-empty{display:block}.bubu-empty video{width:132px;height:112px;object-fit:contain;background:#fff;border-radius:18px;display:block;margin:0 auto 8px}.bubu-loader{position:fixed;inset:0;z-index:30;background:rgba(220,246,252,.92);display:none;align-items:center;justify-content:center;flex-direction:column;color:#694b3b;font-weight:750}.bubu-loader.show{display:flex}.bubu-loader video{width:150px;height:130px;object-fit:contain;background:#fff;border-radius:22px}.bubu-theme .card,.bubu-theme .wallet,.bubu-theme .category,.bubu-theme .sleepbtn{border-color:#f0d8c7}
+.bubu-decor{display:none}.bubu-theme .bubu-decor{display:flex}.bubu-decor{align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;padding:10px 14px;border:1px solid #f1d8c7;border-radius:20px;background:linear-gradient(135deg,#fffdf8,#ffeddf);overflow:hidden}.bubu-decor video{width:94px;height:82px;object-fit:contain;border-radius:14px;background:transparent;flex:none;display:block;pointer-events:none}.bubu-decor .decor-copy{font-weight:750;color:#704b39}.bubu-empty{display:none}.bubu-theme .bubu-empty{display:block}.bubu-empty video{width:132px;height:112px;object-fit:contain;background:transparent;border-radius:18px;display:block;margin:0 auto 8px;pointer-events:none}.bubu-loader{position:fixed;inset:0;z-index:30;background:rgba(220,246,252,.92);display:none;align-items:center;justify-content:center;flex-direction:column;color:#694b3b;font-weight:750}.bubu-loader.show{display:flex}.bubu-loader video{width:150px;height:130px;object-fit:contain;background:transparent;border-radius:22px;pointer-events:none}.bubu-theme .card,.bubu-theme .wallet,.bubu-theme .category,.bubu-theme .sleepbtn{border-color:#f0d8c7}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s,color .2s;zoom:var(--ui-zoom,1)}
 button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(84px + env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 12px}.brand{font-size:22px;font-weight:850;letter-spacing:.08em}.subbrand{font-size:11px;color:var(--muted)}.iconbtn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:42px;height:42px;border-radius:14px}
@@ -95,6 +95,8 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.page-art-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;min-height:66px}.page-art-copy{min-width:0;flex:1}.page-art{width:88px;height:76px;object-fit:contain;flex:none;background:transparent;display:block}.page-art-row h1{margin-top:0}.page-art-row p{margin-bottom:0}
 </style>
 </head>
 <body data-theme="light">
@@ -104,7 +106,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 <main>
 <section id="page-home" class="page active">
   <div class="row"><div><h1 id="greeting">Welcome!</h1><div class="muted small" id="todayLabel"></div></div><span class="pill">Today</span></div>
-  <div class="bubu-decor" id="homeBubuDecor"><video id="homeBubuVideo" muted autoplay loop playsinline webkit-playsinline preload="auto" controls poster="assets/bubu-home-poster.jpg"><source src="assets/bubu-home.mp4" type="video/mp4">Your browser does not support video.</video><div class="decor-copy">A little sunshine for your day ☀️<div class="muted small" style="font-weight:500">Make every little moment count.</div></div></div>
+  <div class="bubu-decor" id="homeBubuDecor"><video id="homeBubuVideo" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/bubu-home-poster.jpg"><source src="assets/bubu-home-alpha.webm" type="video/webm">Your browser does not support video.</video><div class="decor-copy">A little sunshine for your day ☀️<div class="muted small" style="font-weight:500">Make every little moment count.</div></div></div>
   <div class="section card"><h2>Today at a glance</h2><div class="summary-grid">
     <div class="metric"><div class="emoji">🌙</div><strong id="sleepMetric">—</strong><span>Sleep</span></div>
     <div class="metric"><div class="emoji">🍽️</div><strong id="mealMetric">0</strong><span>Meals</span></div>
@@ -118,7 +120,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 </section>
 
 <section id="page-money" class="page">
-  <h1>Money</h1><p class="muted small">Your wallets, income and expenses.</p>
+  <div class="page-art-row"><div class="page-art-copy"><h1>Money</h1><p class="muted small">Your wallets, income and expenses.</p></div><img class="page-art" src="assets/bubu-dudu/stickers/24_income_both.png" alt="Bubu and Dudu money sticker"></div>
   <div class="card section"><div class="muted small">TOTAL WALLET BALANCE</div><h1 id="totalBalance">₱0.00</h1><div class="row"><span class="positive" id="incomeTotal">Income ₱0</span><span class="negative" id="expenseTotal">Expenses ₱0</span></div></div>
   <div class="row section"><h2>My Wallets</h2><button class="secondary" onclick="addWallet()">＋ Add wallet</button></div>
   <div class="wallet-grid" id="walletGrid"></div>
@@ -127,14 +129,14 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 </section>
 
 <section id="page-history" class="page">
-  <h1>Life History</h1><p class="muted small">Find, review and edit your records.</p>
+  <div class="page-art-row"><div class="page-art-copy"><h1>Life History</h1><p class="muted small">Find, review and edit your records.</p></div><img class="page-art" src="assets/bubu-dudu/stickers/52_daily_log_white.png" alt="Bubu daily log sticker"></div>
   <input class="search" id="historySearch" placeholder="Search your records..." oninput="renderHistory()">
   <div class="tabs"><select id="historyFilter" onchange="renderHistory()" class="search" style="width:auto"><option value="all">All categories</option></select><input type="date" id="historyDate" class="search" style="width:auto" onchange="renderHistory()"></div>
   <div class="card" id="historyList"></div>
 </section>
 
 <section id="page-reports" class="page">
-  <h1>Reports</h1><p class="muted small">A simple overview of your recorded life.</p>
+  <div class="page-art-row"><div class="page-art-copy"><h1>Reports</h1><p class="muted small">A simple overview of your recorded life.</p></div><img class="page-art" src="assets/bubu-dudu/stickers/51_goal_plan_both.png" alt="Bubu and Dudu planning sticker"></div>
   <div class="card section"><h2>Activity overview</h2><div class="summary-grid">
     <div class="metric"><strong id="reportRecords">0</strong><span>Records</span></div><div class="metric"><strong id="reportMeals">0</strong><span>Meals</span></div><div class="metric"><strong id="reportTrips">0</strong><span>Trips</span></div>
   </div></div>
@@ -143,13 +145,13 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 </section>
 
 <section id="page-memories" class="page">
-  <h1>Memories</h1><p class="muted small">Keep photos and videos of meaningful moments on this device.</p>
+  <div class="page-art-row"><div class="page-art-copy"><h1>Memories</h1><p class="muted small">Keep photos and videos of meaningful moments on this device.</p></div><img class="page-art" src="assets/bubu-dudu/stickers/45_leisure_both.png" alt="Bubu and Dudu memories sticker"></div>
   <div class="card section"><h2>Add a memory</h2><div class="field"><label>Title</label><input id="memoryTitle" placeholder="e.g. Family day"></div><div class="field"><label>Date</label><input id="memoryDate" type="date"></div><div class="field"><label>Photo or video</label><input id="memoryFile" type="file" accept="image/*,video/*"></div><button class="primary" onclick="addMemory()">Save memory</button><p class="muted small">Media is saved locally in this browser. Large videos may exceed device storage. Include media in a separate backup before changing devices.</p></div>
   <div class="section" id="memoryList"></div>
 </section>
 
 <section id="page-settings" class="page">
-  <h1>Settings</h1><p class="muted small">Make LIFELOG yours.</p>
+  <div class="page-art-row"><div class="page-art-copy"><h1>Settings</h1><p class="muted small">Make LIFELOG yours.</p></div><img class="page-art" src="assets/bubu-dudu/stickers/54_daily_log_both.png" alt="Bubu and Dudu settings sticker"></div>
   <div class="card section">
     <h2>Profile & greeting</h2><div class="field"><label>Your name</label><input id="nameInput" placeholder="Enter your name"></div><button class="primary" onclick="saveName()">Save name</button>
   </div>
@@ -192,7 +194,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 
 <div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2 id="modalTitle">New record</h2><button class="close" onclick="closeModal()">✕</button></div><form id="recordForm" onsubmit="saveRecord(event)"><div id="modalFields"></div><button class="primary full" type="submit">Submit & save</button></form></div></div>
 <div class="toast" id="toast"></div>
-<div class="bubu-loader" id="bubuLoader" aria-hidden="true"><video muted autoplay loop playsinline preload="metadata"><source src="assets/bubu-loading.mp4" type="video/mp4"></video><div style="margin-top:10px">Just a moment…</div></div>
+<div class="bubu-loader" id="bubuLoader" aria-hidden="true"><video muted autoplay loop playsinline preload="metadata"><source src="assets/bubu-loading-alpha.webm" type="video/webm"></video><div style="margin-top:10px">Just a moment…</div></div>
 
 <script>
 const DEFAULT_CATEGORIES=[
@@ -416,7 +418,7 @@ function renderMoney(){const b=balances(),total=Object.values(b).reduce((a,x)=>a
 function renderHistory(){const q=(document.getElementById("historySearch").value||"").toLowerCase(),cat=document.getElementById("historyFilter").value,date=document.getElementById("historyDate").value;const linkedTransactionIds=new Set(data.records.map(r=>r.linkedTransactionId||r.expenseTransactionId).filter(Boolean));
  const all=[...data.records.map(x=>({...x,paymentType:x.paymentType||data.transactions.find(t=>t.id===(x.linkedTransactionId||x.expenseTransactionId))?.type||"",kind:"record"})),...data.transactions.filter(t=>!linkedTransactionIds.has(t.id)&&!t.sourceRecordId).map(x=>({...x,kind:"money",category:"Money",detail:x.type==="in"?"Cash In":x.type==="out"?"Cash Out":"Transfer"}))].sort((a,b)=>b.dateTime.localeCompare(a.dateTime));const filtered=all.filter(x=>(cat==="all"||x.category===cat)&&(!date||x.dateTime.slice(0,10)===date)&&(`${x.category} ${x.detail} ${x.note} ${x.destination||""}`).toLowerCase().includes(q));
  let summary="";if(cat!=="all"&&cat!=="Money"){const payments=data.records.filter(r=>r.category===cat&&Number(r.amount)>0&&(!date||r.dateTime.slice(0,10)===date)).map(r=>({amount:Number(r.amount),type:r.paymentType||data.transactions.find(t=>t.id===(r.linkedTransactionId||r.expenseTransactionId))?.type||""}));const received=payments.filter(p=>p.type==="in").reduce((a,p)=>a+p.amount,0),spent=payments.filter(p=>p.type==="out").reduce((a,p)=>a+p.amount,0),net=received-spent;summary=`<div class="card" style="margin-bottom:12px"><h2>${esc(cat)} · Money summary</h2><div class="summary-grid"><div class="metric"><span>Money received</span><strong class="positive" style="font-size:16px">${money(received)}</strong></div><div class="metric"><span>Money spent</span><strong class="negative" style="font-size:16px">${money(spent)}</strong></div><div class="metric"><span>Net amount</span><strong style="font-size:16px">${money(net)}</strong></div></div><div class="muted small" style="margin-top:8px">${date?"For "+esc(date):"All dates"} · ${payments.length} payment record${payments.length===1?"":"s"}</div></div>`;}
- document.getElementById("historyList").innerHTML=summary+(filtered.length?filtered.map(x=>`<div class="listitem"><div class="listicon">${x.kind==="money"?"💸":(data.categories.find(c=>c.name===x.category)?.icon||"✳️")}</div><div class="grow"><b>${esc(x.detail||x.category)}</b><div class="muted small">${esc(x.category)} · ${esc(x.dateTime.replace("T"," "))}</div>${x.amount?`<div class="small">${x.paymentType==="in"?"Money received (Income) · ":x.paymentType==="out"?"Money spent (Expense) · ":""}${money(x.amount)}</div>`:""}</div>${x.kind==="record"?`<button class="secondary" onclick="openRecord('${esc(x.category)}','${x.id}')">Edit</button><button class="danger" onclick="deleteRecord('${x.id}')">×</button>`:"<span class=\"pill\">Money</span>"}</div>`).join(""):(data.theme==="bubu"&&data.animationsEnabled!==false?'<div class="empty bubu-empty"><video muted autoplay loop playsinline preload="metadata"><source src="assets/bubu-empty.mp4" type="video/mp4"></video>No matching records yet. Little moments are waiting to be recorded!</div>':'<div class="empty"><div class="emoji">🗂️</div>No matching records yet.</div>'));}
+ document.getElementById("historyList").innerHTML=summary+(filtered.length?filtered.map(x=>`<div class="listitem"><div class="listicon">${x.kind==="money"?"💸":(data.categories.find(c=>c.name===x.category)?.icon||"✳️")}</div><div class="grow"><b>${esc(x.detail||x.category)}</b><div class="muted small">${esc(x.category)} · ${esc(x.dateTime.replace("T"," "))}</div>${x.amount?`<div class="small">${x.paymentType==="in"?"Money received (Income) · ":x.paymentType==="out"?"Money spent (Expense) · ":""}${money(x.amount)}</div>`:""}</div>${x.kind==="record"?`<button class="secondary" onclick="openRecord('${esc(x.category)}','${x.id}')">Edit</button><button class="danger" onclick="deleteRecord('${x.id}')">×</button>`:"<span class=\"pill\">Money</span>"}</div>`).join(""):(data.theme==="bubu"&&data.animationsEnabled!==false?'<div class="empty bubu-empty"><video muted autoplay loop playsinline preload="metadata"><source src="assets/bubu-empty-alpha.webm" type="video/webm"></video>No matching records yet. Little moments are waiting to be recorded!</div>':'<div class="empty"><div class="emoji">🗂️</div>No matching records yet.</div>'));}
 function deleteRecord(id){if(confirm("Delete this record?")){const rec=data.records.find(x=>x.id===id);const linked=rec?.linkedTransactionId||rec?.expenseTransactionId;if(linked)data.transactions=data.transactions.filter(t=>t.id!==linked);data.records=data.records.filter(x=>x.id!==id);persist();toast("Record deleted");}}
 function renderReports(){document.getElementById("reportRecords").textContent=data.records.length;document.getElementById("reportMeals").textContent=data.records.filter(x=>x.category==="Meals & Drinks").length;document.getElementById("reportTrips").textContent=data.records.filter(x=>x.category==="Travel").length;document.getElementById("reportIn").textContent=money(data.transactions.filter(x=>x.type==="in").reduce((a,x)=>a+x.amount,0));document.getElementById("reportOut").textContent=money(data.transactions.filter(x=>x.type==="out").reduce((a,x)=>a+x.amount,0));document.getElementById("categoryStats").innerHTML=data.categories.map(c=>`<div class="row" style="padding:7px 0"><span>${c.icon} ${esc(c.name)}</span><b>${data.records.filter(r=>r.category===c.name).length}</b></div>`).join("");}
 function addCategory(){const n=document.getElementById("newCategory").value.trim();if(!n)return;if(data.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast("Category already exists");return;}const paymentEnabled=document.getElementById("newCategoryPayment").checked;const icon=document.getElementById("newCategoryIcon").value||"✳️";const characterSticker=document.getElementById("newCategorySticker")?.value||"54_daily_log_both.png";data.categories.push({name:n,icon,desc:"Custom category",paymentEnabled,characterSticker});document.getElementById("newCategory").value="";document.getElementById("newCategoryIcon").value="🛍️";document.getElementById("newCategoryPayment").checked=false;persist();toast("Category added");}
