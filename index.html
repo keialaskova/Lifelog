@@ -124,7 +124,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 .update-history-card small{display:block;color:var(--muted,#777);font-size:.78rem;line-height:1.45}
 
 
-.lifelog-available-tasks{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface,rgba(255,255,255,.45))}.lifelog-available-tasks h3{margin:0 0 5px;font-size:17px}.lifelog-available-tasks>p{font-size:12px;opacity:.7;margin:0 0 8px}.lifelog-available-task-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lifelog-available-task-row:last-child{border-bottom:0}.lifelog-available-task-row>div{flex:1;min-width:0}.lifelog-available-task-row small{display:block;font-size:11px;opacity:.7}.lifelog-available-task-row button{border:0;border-radius:9px;padding:9px 12px;background:var(--accent,#c98778);color:white}.lifelog-available-task-row button:disabled{opacity:.55}.lifelog-available-task-empty{font-size:12px;opacity:.7;padding:8px 0}
+.lifelog-available-tasks{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface,rgba(255,255,255,.45))}.lifelog-available-tasks h3{margin:0 0 5px;font-size:17px}.lifelog-available-tasks>p{font-size:12px;opacity:.7;margin:0 0 8px}.lifelog-available-task-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lifelog-available-task-row:last-child{border-bottom:0}.lifelog-available-task-row>div{flex:1;min-width:0}.lifelog-available-task-row small{display:block;font-size:11px;opacity:.7}.lifelog-available-task-row button{border:0;border-radius:9px;padding:9px 12px;background:var(--accent,#c98778);color:white}.lifelog-available-task-row button:disabled{opacity:.55}.lifelog-available-task-empty{font-size:12px;opacity:.7;padding:8px 0}.lifelog-task-undo{background:transparent!important;color:var(--text)!important;border:1px solid var(--line)!important}.lifelog-task-pending{font-size:11px;color:var(--muted);padding:5px 8px;border:1px dashed var(--line);border-radius:8px}
 </style>
 </head>
 <body data-theme="light">
@@ -207,7 +207,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
   <div class="card section"><h2>Privacy lock</h2><div class="field"><label>Set or change app PIN</label><input id="privacyPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digit PIN"></div><div class="inline-actions"><button class="secondary" onclick="setPin()">Set PIN</button><button class="danger" onclick="removePin()">Remove PIN</button></div><p class="muted small">This is a basic app-entry PIN, not device-grade encryption. Anyone with access to browser storage may still access local data. Use your phone's own screen lock for stronger protection.</p></div>
   <div class="card section"><h2>Reset data</h2><p class="muted small">Delete this account's records from cloud storage and connected devices. Your login and app preferences will be kept. Password verification and typing RESET are required.</p><div class="inline-actions"><button class="secondary" onclick="resetLifeLogData()">Reset LifeLog data</button><button class="secondary" onclick="resetBothAppData()">Reset both apps' data</button></div><p class="muted small" id="resetDataStatus" aria-live="polite">Other devices clear their local copies when they reconnect.</p></div>
   <div class="card section"><h2>About</h2><p class="muted small">LIFELOG Version 2.0. Signed-in records sync to your account. Photos/videos and the optional privacy PIN remain on this device. Export backups regularly.</p>
-    <section class="update-history-card" aria-labelledby="lifeLogHistoryTitle"><h3 id="lifeLogHistoryTitle">Update History</h3><p class="muted small">Major milestones from the first release to the latest planned update.</p><ol class="update-history-list">
+    <section class="update-history-card" aria-labelledby="lifeLogHistoryTitle"><h3 id="lifeLogHistoryTitle">Update History</h3><p class="muted small">Major milestones from the first release to the latest update.</p><ol class="update-history-list">
       <li><strong>First release — Daily recording</strong><p>Quick records for everyday activities such as sleep, waking up, meals, travel, and daily tasks.</p></li>
       <li><strong>Categories and customization</strong><p>Editable categories, rearrangement, optional payment fields, and customizable icons.</p></li>
       <li><strong>Bubu &amp; Dudu experience</strong><p>Character stickers and animations for category choices, home, loading, and empty states.</p></li>
@@ -216,6 +216,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
       <li><strong>Cloud sync and data tools</strong><p>Account-based sync, export and restore, CSV export, reminders, and privacy settings.</p></li>
       <li><strong>Tasks and daily habits connection</strong><p>Connect tasks and daily habits across apps, submit completions, and record completion date and time.</p></li>
       <li><strong>Reliability and mobile improvements</strong><p>Account separation, offline handling, sync status, and Android/iPhone layout refinements.</p></li>
+      <li><strong>Final workflow polish</strong><p>Daily Tasks now focuses on available and completed tasks, with undo and pending-sync feedback. Category forms show only relevant fields, and payment controls can be enabled per category.</p></li>
     </ol><small class="muted">History is presented by feature milestone; individual release dates are not recorded here.</small></section></div>
 </section>
 </main>
@@ -248,6 +249,8 @@ const DEFAULT_CATEGORIES=[
 const KEY="lifelog_v1_data";
 let data=loadData(), editingId=null, currentKind=null;
 data.memories=data.memories||[];data.reminders=data.reminders||[];
+// Existing default categories retain useful payment support; custom categories stay opt-in.
+(data.categories||[]).forEach(c=>{if(typeof c.paymentEnabled!=="boolean")c.paymentEnabled=["Meals & Drinks","Travel"].includes(c.name)||(data.records||[]).some(r=>r.category===c.name&&Number(r.amount)>0);});
 // Normalize legacy transaction labels so all screens calculate the same money movement.
 // Older builds may have stored income/expense/cashin/cashout instead of in/out.
 let transactionTypesChanged=false;
@@ -405,13 +408,17 @@ function openRecord(category,id=null){
  if(category==="Sleep"||category==="Wake Up"){html+=`<div class="field"><label>Note (optional)</label><input name="note" value="${esc(old?.note||"")}" placeholder="Add a note"></div>`;}
  else if(category==="Meals & Drinks"){html+=selectField("Meal type","mealType",["Breakfast","Lunch","Dinner","Snack","Drink","Other"],old?.mealType||(["Breakfast","Lunch","Dinner","Snack","Drink","Other"].includes(old?.detail)?old.detail:"Breakfast"))+field("What did you eat or drink?","detail","text",old?.mealDescription||(!["Breakfast","Lunch","Dinner","Snack","Drink","Other"].includes(old?.detail)?old?.detail:""),'placeholder="e.g. rice and chicken, coffee, water"')+`<div class="field"><label>Notes (optional)</label><textarea name="note">${esc(old?.note||"")}</textarea></div>`;}
  else if(category==="Travel"){html+=selectField("Transport","detail",["Motorcycle","Jeepney","Tricycle","Bus","Taxi","Walking","Personal vehicle","Other"],old?.detail||"Motorcycle")+field("Destination (optional)","destination","text",old?.destination||"",'placeholder="Where did you go?"');}
- else if(category==="Daily Tasks"){html+=`<section id="lifelogAvailableTasks" class="lifelog-available-tasks"><h3>Available Tasks</h3><p>Choose a task or daily habit when you finish it.</p><div class="lifelog-available-task-list">Loading available tasks…</div></section>`+field("Personal task","detail","text",old?.detail||"",'placeholder="What did you do?"')+selectField("Status","status",["Completed","Pending"],old?.status||"Completed");}
+ else if(category==="Daily Tasks"){html+=`<section id="lifelogAvailableTasks" class="lifelog-available-tasks"><h3>Available</h3><p>Tasks and daily habits from your task list.</p><div class="lifelog-available-task-list">Loading available tasks…</div><h3 style="margin-top:18px">Completed today</h3><div class="lifelog-completed-task-list">Loading completions…</div></section>`;}
  else {html+=field(category==="Activities"?"Activity name":"Description","detail","text",old?.detail||"",'required placeholder="What happened?"')+field("End time (optional)","endTime","datetime-local",old?.endTime||"")+`<div class="field"><label>Notes (optional)</label><textarea name="note">${esc(old?.note||"")}</textarea></div>`;}
- // Require an explicit direction so a received payment is never silently treated as an expense.
+ // Payment controls appear only for categories where the user enabled them.
+ const categoryConfig=data.categories.find(c=>c.name===category);
+ const paymentEnabled=category!=="Daily Tasks" && categoryConfig?.paymentEnabled===true;
  const oldLinked=old?(data.transactions.find(t=>t.id===(old.linkedTransactionId||old.expenseTransactionId))):null;
  const savedType=old?.paymentType||oldLinked?.type||"";
- html+=`<hr><h3>Payment (optional)</h3><div class="field"><label>Transaction type</label><select name="paymentType"><option value="" ${!savedType?"selected":""}>Choose: received or spent</option><option value="out" ${savedType==="out"?"selected":""}>Money spent (Expense)</option><option value="in" ${savedType==="in"?"selected":""}>Money received (Income)</option></select></div>`+field("Amount (optional)","amount","number",old?.amount??"",'min="0.01" step="0.01" placeholder="Leave blank if no transaction"')+selectField("Wallet receiving / paying (required when amount is entered)","wallet",["",...data.wallets],old?.wallet||"");
- document.getElementById("modalFields").innerHTML=html;document.getElementById("recordForm").onsubmit=saveRecord;document.getElementById("modalBack").classList.add("show");if(category==="Daily Tasks"&&window.refreshLifeLogAvailableTasks)window.refreshLifeLogAvailableTasks();
+ if(paymentEnabled){html+=`<hr><h3>Payment (optional)</h3><div class="field"><label>Transaction type</label><select name="paymentType"><option value="" ${!savedType?"selected":""}>Choose: received or spent</option><option value="out" ${savedType==="out"?"selected":""}>Money spent (Expense)</option><option value="in" ${savedType==="in"?"selected":""}>Money received (Income)</option></select></div>`+field("Amount (optional)","amount","number",old?.amount??"",'min="0.01" step="0.01" placeholder="Leave blank if no transaction"')+selectField("Wallet receiving / paying (required when amount is entered)","wallet",["",...data.wallets],old?.wallet||"");}
+ document.getElementById("modalFields").innerHTML=html;
+ const saveButton=document.querySelector('#recordForm > button[type="submit"]');if(saveButton)saveButton.hidden=category==="Daily Tasks";
+ document.getElementById("recordForm").onsubmit=saveRecord;document.getElementById("modalBack").classList.add("show");if(category==="Daily Tasks"&&window.refreshLifeLogAvailableTasks)window.refreshLifeLogAvailableTasks();
 }
 function closeModal(){document.getElementById("modalBack").classList.remove("show");editingId=null;}
 function makeId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2);}
@@ -419,10 +426,13 @@ function saveRecord(e){
  e.preventDefault();
  const f=new FormData(e.target), old=editingId?data.records.find(x=>x.id===editingId):null;
  const linkedId=old?.linkedTransactionId||old?.expenseTransactionId||null;
- const amountValue=f.get("amount")?Number(f.get("amount")):null;
+ if(currentKind==="Daily Tasks"){toast("Choose an available task and submit it above");return;}
+ const categoryConfig=data.categories.find(c=>c.name===currentKind);
+ const paymentEnabled=categoryConfig?.paymentEnabled===true;
+ const amountValue=paymentEnabled&&f.get("amount")?Number(f.get("amount")):null;
  if(amountValue>0 && !f.get("paymentType")){toast("Choose whether this is money received or spent");return;}
  if(amountValue>0 && !f.get("wallet")){toast("Choose the wallet for this payment so its balance and reports can update");return;}
- const obj={id:editingId||makeId(),category:currentKind,dateTime:f.get("dateTime"),detail:f.get("detail")||"",mealType:f.get("mealType")||old?.mealType||"",mealDescription:currentKind==="Meals & Drinks"?(f.get("detail")||""):"",amount:amountValue,wallet:f.get("wallet")||"",paymentType:f.get("paymentType")||"",destination:f.get("destination")||"",status:f.get("status")||"",endTime:f.get("endTime")||"",note:f.get("note")||"",linkedTransactionId:linkedId};
+ const obj={id:editingId||makeId(),category:currentKind,dateTime:f.get("dateTime"),detail:f.get("detail")||"",mealType:f.get("mealType")||old?.mealType||"",mealDescription:currentKind==="Meals & Drinks"?(f.get("detail")||""):"",amount:amountValue,wallet:paymentEnabled?(f.get("wallet")||""):"",paymentType:paymentEnabled?(f.get("paymentType")||""):"",destination:f.get("destination")||"",status:f.get("status")||"",endTime:f.get("endTime")||"",note:f.get("note")||"",linkedTransactionId:linkedId};
  // A category payment can represent either money spent (expense) or money received (income).
  // It is linked to the activity so edits update the same Money transaction.
  if(Number(obj.amount)>0 && obj.wallet){
@@ -461,6 +471,7 @@ function deleteRecord(id){if(confirm("Delete this record?")){const rec=data.reco
 function renderReports(){document.getElementById("reportRecords").textContent=data.records.length;document.getElementById("reportMeals").textContent=data.records.filter(x=>x.category==="Meals & Drinks").length;document.getElementById("reportTrips").textContent=data.records.filter(x=>x.category==="Travel").length;document.getElementById("reportIn").textContent=money(data.transactions.filter(x=>x.type==="in").reduce((a,x)=>a+x.amount,0));document.getElementById("reportOut").textContent=money(data.transactions.filter(x=>x.type==="out").reduce((a,x)=>a+x.amount,0));document.getElementById("categoryStats").innerHTML=data.categories.map(c=>`<div class="row" style="padding:7px 0"><span>${c.icon} ${esc(c.name)}</span><b>${data.records.filter(r=>r.category===c.name).length}</b></div>`).join("");}
 function addCategory(){const n=document.getElementById("newCategory").value.trim();if(!n)return;if(data.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){toast("Category already exists");return;}const paymentEnabled=document.getElementById("newCategoryPayment").checked;const icon=document.getElementById("newCategoryIcon").value||"✳️";const characterSticker=document.getElementById("newCategorySticker")?.value||"54_daily_log_both.png";data.categories.push({name:n,icon,desc:"Custom category",paymentEnabled,characterSticker});document.getElementById("newCategory").value="";document.getElementById("newCategoryIcon").value="🛍️";document.getElementById("newCategoryPayment").checked=false;persist();toast("Category added");}
 function setCategoryIcon(i,icon){if(!data.categories[i])return;data.categories[i].icon=icon;persist();toast("Category icon updated");}
+function setCategoryPayment(i,enabled){if(!data.categories[i])return;data.categories[i].paymentEnabled=!!enabled;persist();toast(enabled?"Optional payment enabled":"Optional payment disabled");}
 function renameCategory(i){const c=data.categories[i];if(!c)return;const n=prompt("Rename category:",c.name);if(!n||!n.trim()||n.trim()===c.name)return;const next=n.trim();if(data.categories.some((x,j)=>j!==i&&x.name.toLowerCase()===next.toLowerCase())){toast("That category already exists");return;}const old=c.name;c.name=next;data.records.forEach(r=>{if(r.category===old)r.category=next;});persist();toast("Category renamed");}
 function deleteCategory(n){const c=data.categories.find(x=>x.name===n);if(!c)return;if(confirm("Archive this category? Existing records will remain in History and Reports. You can restore it later.")){c.archived=true;persist();toast("Category archived");}}
 function restoreCategory(i){const c=data.categories[i];if(c){c.archived=false;persist();toast("Category restored");}}
@@ -483,6 +494,7 @@ function renderSettings(){
     <div class="inline-actions category-manage-actions" style="margin-top:8px">
       <select aria-label="Emoji icon for ${esc(c.name)}" onchange="setCategoryIcon(${i},this.value)"><option value="${c.icon}" selected>${c.icon}</option>${["🛍️","🏠","💼","💰","🎮","🎯","📚","🍽️","☕","🚗","🚌","✈️","🏃","💚","👥","🎉","🎨","🐾","🌿","✳️"].filter(x=>x!==c.icon).map(x=>`<option value="${x}">${x}</option>`).join("")}</select>
       <button class="secondary" onclick="renameCategory(${i})">Rename</button>
+      <label class="small" style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${c.paymentEnabled?"checked":""} onchange="setCategoryPayment(${i},this.checked)"> Payment</label>
       <input aria-label="Category color" type="color" value="${c.color||"#64748b"}" onchange="setCategoryColor(${i},this.value)" style="width:42px;height:36px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--surface)">
       ${c.archived?`<button class="secondary" onclick="restoreCategory(${i})">Restore</button>`:`<button class="danger" onclick="deleteCategory('${esc(c.name)}')">Archive</button>`}
     </div></div>`;
@@ -527,7 +539,7 @@ init();
 <script src="supabase-auth.js?v=20261202-reset-v4"></script>
 <script src="shared-money-sync.js?v=20261202-reset-v4"></script>
 <script src="shared-app-data-sync.js?v=20261202-reset-v4" data-app="lifelog"></script>
-<script src="shared-task-sync.js?v=20261203-tasks-v2" data-app="lifelog"></script>
+<script src="shared-task-sync.js?v=20261203-final-v4" data-app="lifelog"></script>
 
 <script>
 (()=>{
