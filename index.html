@@ -123,6 +123,8 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 .update-history-list li p{margin:4px 0 0;color:var(--muted,#777);font-size:.9rem;line-height:1.5}
 .update-history-card small{display:block;color:var(--muted,#777);font-size:.78rem;line-height:1.45}
 
+
+.lifelog-available-tasks{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface,rgba(255,255,255,.45))}.lifelog-available-tasks h3{margin:0 0 5px;font-size:17px}.lifelog-available-tasks>p{font-size:12px;opacity:.7;margin:0 0 8px}.lifelog-available-task-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lifelog-available-task-row:last-child{border-bottom:0}.lifelog-available-task-row>div{flex:1;min-width:0}.lifelog-available-task-row small{display:block;font-size:11px;opacity:.7}.lifelog-available-task-row button{border:0;border-radius:9px;padding:9px 12px;background:var(--accent,#c98778);color:white}.lifelog-available-task-row button:disabled{opacity:.55}.lifelog-available-task-empty{font-size:12px;opacity:.7;padding:8px 0}
 </style>
 </head>
 <body data-theme="light">
@@ -212,7 +214,7 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
       <li><strong>Money connection</strong><p>Cash-in, cash-out, income, expenses, and activity payments connected with shared money records.</p></li>
       <li><strong>History and reports</strong><p>Daily, weekly, and monthly summaries, searchable activity history, and memory records.</p></li>
       <li><strong>Cloud sync and data tools</strong><p>Account-based sync, export and restore, CSV export, reminders, and privacy settings.</p></li>
-      <li><strong>Tasks and daily habits connection</strong><p>Choose tasks and habits created in Working Life, submit completions in LifeLog, and record completion date and time.</p></li>
+      <li><strong>Tasks and daily habits connection</strong><p>Connect tasks and daily habits across apps, submit completions, and record completion date and time.</p></li>
       <li><strong>Reliability and mobile improvements</strong><p>Account separation, offline handling, sync status, and Android/iPhone layout refinements.</p></li>
     </ol><small class="muted">History is presented by feature milestone; individual release dates are not recorded here.</small></section></div>
 </section>
@@ -403,13 +405,13 @@ function openRecord(category,id=null){
  if(category==="Sleep"||category==="Wake Up"){html+=`<div class="field"><label>Note (optional)</label><input name="note" value="${esc(old?.note||"")}" placeholder="Add a note"></div>`;}
  else if(category==="Meals & Drinks"){html+=selectField("Meal type","mealType",["Breakfast","Lunch","Dinner","Snack","Drink","Other"],old?.mealType||(["Breakfast","Lunch","Dinner","Snack","Drink","Other"].includes(old?.detail)?old.detail:"Breakfast"))+field("What did you eat or drink?","detail","text",old?.mealDescription||(!["Breakfast","Lunch","Dinner","Snack","Drink","Other"].includes(old?.detail)?old?.detail:""),'placeholder="e.g. rice and chicken, coffee, water"')+`<div class="field"><label>Notes (optional)</label><textarea name="note">${esc(old?.note||"")}</textarea></div>`;}
  else if(category==="Travel"){html+=selectField("Transport","detail",["Motorcycle","Jeepney","Tricycle","Bus","Taxi","Walking","Personal vehicle","Other"],old?.detail||"Motorcycle")+field("Destination (optional)","destination","text",old?.destination||"",'placeholder="Where did you go?"');}
- else if(category==="Daily Tasks"){html+=field("Task","detail","text",old?.detail||"",'required placeholder="What did you do?"')+selectField("Status","status",["Completed","Pending"],old?.status||"Completed");}
+ else if(category==="Daily Tasks"){html+=`<section id="lifelogAvailableTasks" class="lifelog-available-tasks"><h3>Available Tasks</h3><p>Choose a task or daily habit when you finish it.</p><div class="lifelog-available-task-list">Loading available tasks…</div></section>`+field("Personal task","detail","text",old?.detail||"",'placeholder="What did you do?"')+selectField("Status","status",["Completed","Pending"],old?.status||"Completed");}
  else {html+=field(category==="Activities"?"Activity name":"Description","detail","text",old?.detail||"",'required placeholder="What happened?"')+field("End time (optional)","endTime","datetime-local",old?.endTime||"")+`<div class="field"><label>Notes (optional)</label><textarea name="note">${esc(old?.note||"")}</textarea></div>`;}
  // Require an explicit direction so a received payment is never silently treated as an expense.
  const oldLinked=old?(data.transactions.find(t=>t.id===(old.linkedTransactionId||old.expenseTransactionId))):null;
  const savedType=old?.paymentType||oldLinked?.type||"";
  html+=`<hr><h3>Payment (optional)</h3><div class="field"><label>Transaction type</label><select name="paymentType"><option value="" ${!savedType?"selected":""}>Choose: received or spent</option><option value="out" ${savedType==="out"?"selected":""}>Money spent (Expense)</option><option value="in" ${savedType==="in"?"selected":""}>Money received (Income)</option></select></div>`+field("Amount (optional)","amount","number",old?.amount??"",'min="0.01" step="0.01" placeholder="Leave blank if no transaction"')+selectField("Wallet receiving / paying (required when amount is entered)","wallet",["",...data.wallets],old?.wallet||"");
- document.getElementById("modalFields").innerHTML=html;document.getElementById("recordForm").onsubmit=saveRecord;document.getElementById("modalBack").classList.add("show");
+ document.getElementById("modalFields").innerHTML=html;document.getElementById("recordForm").onsubmit=saveRecord;document.getElementById("modalBack").classList.add("show");if(category==="Daily Tasks"&&window.refreshLifeLogAvailableTasks)window.refreshLifeLogAvailableTasks();
 }
 function closeModal(){document.getElementById("modalBack").classList.remove("show");editingId=null;}
 function makeId(){return (crypto&&crypto.randomUUID)?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2);}
@@ -525,7 +527,7 @@ init();
 <script src="supabase-auth.js?v=20261202-reset-v4"></script>
 <script src="shared-money-sync.js?v=20261202-reset-v4"></script>
 <script src="shared-app-data-sync.js?v=20261202-reset-v4" data-app="lifelog"></script>
-<script src="shared-task-sync.js?v=20261203-tasks-v1" data-app="lifelog"></script>
+<script src="shared-task-sync.js?v=20261203-tasks-v2" data-app="lifelog"></script>
 
 <script>
 (()=>{
