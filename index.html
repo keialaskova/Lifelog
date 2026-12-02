@@ -111,6 +111,18 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
 .nav{width:100%;max-width:1400px;left:50%;transform:translateX(-50%);}
 @media(min-width:700px){.app{padding-left:clamp(24px,3vw,64px);padding-right:clamp(24px,3vw,64px)}.nav{padding-left:clamp(18px,2vw,40px);padding-right:clamp(18px,2vw,40px)}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sleep-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* Update history */
+.update-history-card{margin-top:18px;text-align:left}
+.update-history-card h2,.update-history-card h3{margin:0 0 8px}
+.update-history-card>p{color:var(--muted,#777);font-size:.92rem}
+.update-history-list{padding-left:1.35rem;margin:14px 0}
+.update-history-list li{padding:0 0 14px 4px}
+.update-history-list li::marker{font-weight:700}
+.update-history-list li strong{display:block}
+.update-history-list li p{margin:4px 0 0;color:var(--muted,#777);font-size:.9rem;line-height:1.5}
+.update-history-card small{display:block;color:var(--muted,#777);font-size:.78rem;line-height:1.45}
+
 </style>
 </head>
 <body data-theme="light">
@@ -192,7 +204,17 @@ body[data-theme="bubu"]{background:linear-gradient(180deg,#c9f1ff 0,#eafaff 220p
   </div>
   <div class="card section"><h2>Privacy lock</h2><div class="field"><label>Set or change app PIN</label><input id="privacyPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digit PIN"></div><div class="inline-actions"><button class="secondary" onclick="setPin()">Set PIN</button><button class="danger" onclick="removePin()">Remove PIN</button></div><p class="muted small">This is a basic app-entry PIN, not device-grade encryption. Anyone with access to browser storage may still access local data. Use your phone's own screen lock for stronger protection.</p></div>
   <div class="card section"><h2>Reset data</h2><p class="muted small">Delete this account's records from cloud storage and connected devices. Your login and app preferences will be kept. Password verification and typing RESET are required.</p><div class="inline-actions"><button class="secondary" onclick="resetLifeLogData()">Reset LifeLog data</button><button class="secondary" onclick="resetBothAppData()">Reset both apps' data</button></div><p class="muted small" id="resetDataStatus" aria-live="polite">Other devices clear their local copies when they reconnect.</p></div>
-  <div class="card section"><h2>About</h2><p class="muted small">LIFELOG Version 2.0. Signed-in records sync to your account. Photos/videos and the optional privacy PIN remain on this device. Export backups regularly.</p></div>
+  <div class="card section"><h2>About</h2><p class="muted small">LIFELOG Version 2.0. Signed-in records sync to your account. Photos/videos and the optional privacy PIN remain on this device. Export backups regularly.</p>
+    <section class="update-history-card" aria-labelledby="lifeLogHistoryTitle"><h3 id="lifeLogHistoryTitle">Update History</h3><p class="muted small">Major milestones from the first release to the latest planned update.</p><ol class="update-history-list">
+      <li><strong>First release — Daily recording</strong><p>Quick records for everyday activities such as sleep, waking up, meals, travel, and daily tasks.</p></li>
+      <li><strong>Categories and customization</strong><p>Editable categories, rearrangement, optional payment fields, and customizable icons.</p></li>
+      <li><strong>Bubu &amp; Dudu experience</strong><p>Character stickers and animations for category choices, home, loading, and empty states.</p></li>
+      <li><strong>Money connection</strong><p>Cash-in, cash-out, income, expenses, and activity payments connected with shared money records.</p></li>
+      <li><strong>History and reports</strong><p>Daily, weekly, and monthly summaries, searchable activity history, and memory records.</p></li>
+      <li><strong>Cloud sync and data tools</strong><p>Account-based sync, export and restore, CSV export, reminders, and privacy settings.</p></li>
+      <li><strong>Tasks and daily habits connection</strong><p>Choose tasks and habits created in Working Life, submit completions in LifeLog, and record completion date and time.</p></li>
+      <li><strong>Reliability and mobile improvements</strong><p>Account separation, offline handling, sync status, and Android/iPhone layout refinements.</p></li>
+    </ol><small class="muted">History is presented by feature milestone; individual release dates are not recorded here.</small></section></div>
 </section>
 </main>
 </div>
@@ -503,6 +525,7 @@ init();
 <script src="supabase-auth.js?v=20261202-reset-v4"></script>
 <script src="shared-money-sync.js?v=20261202-reset-v4"></script>
 <script src="shared-app-data-sync.js?v=20261202-reset-v4" data-app="lifelog"></script>
+<script src="shared-task-sync.js?v=20261203-tasks-v1" data-app="lifelog"></script>
 
 <script>
 (()=>{
