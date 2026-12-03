@@ -1,0 +1,8 @@
+LifeLog v8 coordinated fixes
+
+- Moved Time In and Time Out controls from the Home dashboard into Record Working.
+- Record Working now contains only the working session controls, recorded times, duration, and recent work sessions. No description, end-time field, notes, or payment fields are shown for a new Working session.
+- Session edit screen now contains Time In and Time Out only; any legacy session note properties are preserved but not edited.
+- Working sessions appear in History under Working and continue to sync to Learning Life reports.
+- Existing records are preserved.
+- Active work-session duration refreshes while the Record Working dialog remains open.
