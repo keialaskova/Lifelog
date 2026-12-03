@@ -28,6 +28,7 @@
   const toRow = (t, uid) => ({
     user_id: uid,
     origin_app: adapter.app,
+    reset_marker_id: localStorage.getItem(RESET_APPLIED_PREFIX + adapter.app + ':' + uid) || null,
     origin_transaction_id: String(t.originId || t.id),
     kind: t.kind,
     description: t.description || '',
@@ -36,7 +37,8 @@
     from_wallet: t.from || '',
     to_wallet: t.to || '',
     transaction_date: t.date || new Date().toISOString().slice(0, 10),
-    updated_at: new Date().toISOString()
+    updated_at: t.updatedAt || new Date().toISOString(),
+    is_deleted: !!t.isDeleted
   });
 
   async function getResetMarkers(uid) {
@@ -81,12 +83,10 @@
         return;
       }
       // Do not upload any local money while an app's reset marker has not been applied locally.
-      for (const appId of ['working-life', 'lifelog']) {
-        const marker = markers[appId];
-        if (marker && !markerApplied(appId, syncingUser, marker)) {
-          window.dispatchEvent(new CustomEvent('shared-app-reset-detected', { detail: { appId, marker, userId: syncingUser } }));
-          return;
-        }
+      const ownMarker = markers[adapter.app];
+      if (ownMarker && !markerApplied(adapter.app, syncingUser, ownMarker)) {
+        window.dispatchEvent(new CustomEvent('shared-app-reset-detected', { detail: { appId: adapter.app, marker: ownMarker, userId: syncingUser } }));
+        return;
       }
       const local = adapter.getTransactions().filter(t => t.originApp === adapter.app && !t.isSyncedCopy);
       if (local.length) {
@@ -134,8 +134,8 @@
       .on('postgres_changes', {
         event: '*', schema: 'public', table: TABLE, filter: 'user_id=eq.' + uid
       }, payload => {
-        if (payload.eventType === 'DELETE' || activeUserId !== uid) return;
-        // Re-fetch and apply reset-marker filtering before showing a live change.
+        if (activeUserId !== uid) return;
+        // Re-fetch after inserts, updates, and deletes; adapters reconcile stale synced copies.
         syncNow();
       })
       .subscribe();
